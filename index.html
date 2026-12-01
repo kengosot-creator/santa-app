@@ -170,7 +170,7 @@ footer{font-size:12px;opacity:.65;line-height:1.7;margin-top:24px;text-align:cen
   </div>
 </section>
 
-<footer>入力した内容と写真は、このスマホの中だけで処理されます。<br>© FlowShift</footer>
+<footer>入力した内容と写真は、このスマホの中だけで処理されます。<br>効果音：<a href="https://otologic.jp" target="_blank" rel="noopener" style="color:inherit">OtoLogic</a><br>© FlowShift</footer>
 </main>
 
 <nav id="nav" class="hide">
@@ -364,6 +364,14 @@ function bells(dur=4){
   if(!ac())return;const t0=AC.currentTime+.05,out=AC.createGain();out.gain.value=.9;out.connect(AC.destination);
   for(let t=0;t<dur;t+=.125){const env=Math.sin(Math.PI*Math.min(1,(t+.06)/dur));jingle(t0+t,(t/.125)%2?.35*env:.6*env,out)}
 }
+let SLEIGH=null;
+async function sleighSound(){
+  if(!ac())return;
+  try{
+    if(!SLEIGH){const r=await fetch('sounds/sleigh_bells.mp3');const b=await r.arrayBuffer();SLEIGH=await new Promise((ok,ng)=>AC.decodeAudioData(b,ok,ng))}
+    const src=AC.createBufferSource(),g=AC.createGain();g.gain.value=1;src.buffer=SLEIGH;src.connect(g);g.connect(AC.destination);src.start();
+  }catch(e){bells(5)}
+}
 /* BGM: ジングルベル（作曲1857年・パブリックドメイン）をオルゴール風に */
 const NOTE={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,C3:130.81,F3:174.61,G3:196};
 const MEL=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
@@ -408,7 +416,7 @@ function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=nul
 $('camStart').onclick=startCam;
 $('callSleigh').onclick=()=>{
   const b=$('winBox'),cv=$('fx');cv.width=b.clientWidth*2;cv.height=b.clientHeight*2;const c=cv.getContext('2d');
-  bells(5);$('winStatus').textContent='あっ！ ソリだ！';
+  sleighSound();$('winStatus').textContent='あっ！ ソリだ！';
   const st=performance.now();fxState={trail:[]};cancelAnimationFrame(anim);
   const loop=()=>{
     const t=(performance.now()-st)/5000,W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
