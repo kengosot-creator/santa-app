@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>サンタがくるよ！</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f6efe3;--card:#fffaf2;--ink:#4a3328;--red:#b8574d;--green:#6f8f7a;--line:#e3d6c2;--night:#22304a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:"Klee One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif;-webkit-tap-highlight-color:transparent}
+main{max-width:560px;margin:0 auto;padding:14px 14px 96px}
+h1{font-size:22px;margin:6px 0;font-weight:600;text-align:center}
+h2{font-size:18px;margin:18px 0 8px;font-weight:600}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;margin-top:12px}
+.count{text-align:center;font-size:17px;margin:4px 0 0}
+.count b{font-size:44px;color:var(--red);margin:0 4px}
+.msg{display:flex;gap:10px;align-items:flex-start}
+.msg img{width:64px;flex:0 0 64px}
+.msg p{margin:0;font-size:18px;line-height:1.9}
+.mission{margin-top:12px;background:#f3eadb;border-radius:12px;padding:12px}
+.mission small{display:block;font-size:13px;opacity:.75}
+.mission p{margin:4px 0 0;font-size:18px;line-height:1.8;font-weight:600}
+.press{position:relative;overflow:hidden;display:block;width:100%;margin-top:12px;padding:14px;border-radius:14px;border:2px dashed var(--red);background:#fff;color:var(--red);font:inherit;font-size:16px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
+.press i{position:absolute;left:0;top:0;bottom:0;width:0;background:rgba(184,87,77,.18)}
+.press span{position:relative}
+.btn{display:block;width:100%;margin-top:12px;padding:14px;border:none;border-radius:14px;background:var(--red);color:#fff;font:inherit;font-size:17px;font-weight:600}
+.btn.sub{background:#fff;color:var(--ink);border:1.5px solid var(--line);font-weight:400}
+.btn.night{background:var(--night)}
+.btns{display:flex;gap:8px}.btns .btn{flex:1}
+label{display:block;font-size:14px;margin:12px 0 4px;font-weight:600}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.hint{font-size:12px;opacity:.7;margin:4px 0 0;line-height:1.6}
+.err{color:#b23b2e;font-size:13px;margin-top:6px;min-height:1em}
+canvas{display:block;width:100%;border-radius:12px;touch-action:none}
+.shadow{box-shadow:0 2px 10px rgba(74,51,40,.15);margin-top:12px;background:#fff}
+.hide{display:none!important}
+nav{position:fixed;left:0;right:0;bottom:0;background:#fffaf2;border-top:1.5px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;max-width:140px;border:none;background:none;font:inherit;font-size:13px;color:var(--ink);padding:8px 2px 10px;opacity:.55}
+nav button b{display:block;font-size:22px;line-height:1.2}
+nav button.on{opacity:1;font-weight:600}
+details{margin-top:0}
+summary{font-size:15px;cursor:pointer}
+.old{font-size:15px;line-height:1.8;margin:8px 0}
+.old small{opacity:.6}
+.stars{list-style:none;padding:0;margin:8px 0 0}
+.stars li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px}
+.stars button{border:none;background:none;color:#b23b2e;font:inherit;font-size:13px;flex:0 0 auto}
+.chk{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px dashed var(--line);font-size:15px;margin:0;font-weight:400}
+.chk input{width:22px;height:22px;flex:0 0 22px}
+.parts{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px}
+.parts button{flex:0 0 72px;height:72px;border:1.5px solid var(--line);border-radius:12px;background:#fff;padding:4px;font:inherit;font-size:12px;color:var(--ink)}
+.parts img{max-width:100%;max-height:100%}
+.tools{display:flex;gap:6px;margin-top:8px}
+.tools button{flex:1;padding:10px 4px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:14px;color:var(--ink)}
+.tools button:disabled{opacity:.4}
+.sub-tabs{display:flex;gap:6px;margin-top:8px}
+.sub-tabs button{flex:1;padding:10px 4px;border:1.5px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:13px;color:var(--ink)}
+.sub-tabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.win{position:relative;border-radius:14px;overflow:hidden;background:#111;margin-top:12px;aspect-ratio:3/4}
+.win video,.win canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:0}
+.status{text-align:center;font-size:17px;line-height:1.8;margin:10px 0 0}
+.modal{position:fixed;inset:0;background:rgba(40,28,20,.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal .card{width:100%;max-width:420px}
+.test{background:#fff3cd;border:1.5px dashed #d9b44a;border-radius:10px;padding:6px 10px;font-size:12px;text-align:center;margin-bottom:6px}
+footer{font-size:12px;opacity:.65;line-height:1.7;margin-top:24px;text-align:center}
+</style>
+</head>
+<body>
+<main>
+<div id="testBadge" class="test hide"></div>
+
+<section id="vSetup" class="hide">
+  <h1>はじめに（おうちの人へ）</h1>
+  <div class="card">
+    <p class="hint" style="font-size:14px;opacity:.85">サンタからのメッセージや手紙に使います。入力した内容はこのスマホの中だけに保存され、どこにも送信されません。</p>
+    <label>子どもの名前</label>
+    <div class="row"><input id="sName" placeholder="例：はると" maxlength="12"><select id="sHon" style="flex:0 0 100px"><option value="くん">くん</option><option value="ちゃん">ちゃん</option><option value="さん">さん</option><option value="">なし</option></select></div>
+    <label>年齢</label>
+    <select id="sAge"><option value="3">3さい</option><option value="4">4さい</option><option value="5" selected>5さい</option><option value="6">6さい</option><option value="7">7さい</option><option value="8">8さい</option><option value="9">9さい以上</option></select>
+    <p class="hint">5さいまでは やさしいミッション、6さいからは少しむずかしいミッションになります。</p>
+    <label>24日の夜、寝る時間</label>
+    <input id="sBed" type="time" value="20:30">
+    <p class="hint">この時間を過ぎると、サンタが近くまでやってきます。</p>
+    <label>住んでいるまちの名前</label>
+    <input id="sTown" placeholder="例：だてし" maxlength="12">
+    <p class="hint">「〇〇の そらに ついたよ」の表示に使います。位置情報は使いません。</p>
+    <div class="err" id="sErr"></div>
+    <button class="btn" id="sSave">はじめる</button>
+  </div>
+</section>
+
+<section id="vToday" class="hide">
+  <div id="tHead"></div>
+  <canvas id="road" class="shadow"></canvas>
+  <div id="tBody"></div>
+</section>
+
+<section id="vMap" class="hide">
+  <h1>サンタ、いま どこ？</h1>
+  <canvas id="map" class="shadow"></canvas>
+  <p class="status" id="mapStatus"></p>
+</section>
+
+<section id="vWin" class="hide">
+  <h1>まどの そとを のぞいてみよう</h1>
+  <div class="win" id="winBox"><video id="vid" playsinline muted></video><canvas id="fx"></canvas></div>
+  <p class="status" id="winStatus">まどに スマホを むけてね</p>
+  <button class="btn night" id="camStart">カメラを つける</button>
+  <div class="btns hide" id="winBtns"><button class="btn night" id="callSleigh">ソリを よぶ</button><button class="btn sub" id="snap">しゃしんを とる</button></div>
+</section>
+
+<section id="vParent" class="hide">
+  <h1>おうちの人へ</h1>
+  <div class="sub-tabs">
+    <button data-p="pStars" class="on">ほしの記録</button><button data-p="pLetter">手紙</button><button data-p="pPhoto">証拠写真</button><button data-p="pSet">設定</button>
+  </div>
+
+  <div id="pStars" class="card">
+    <p style="margin:0">ためた ほし：<b id="starCount">0</b> こ</p>
+    <ul class="stars" id="starList"></ul>
+    <label>ミッション以外の がんばりも ほしにできます</label>
+    <div class="row"><input id="freeStar" placeholder="例：おともだちに やさしくできた" maxlength="24"><button class="btn" id="addFree" style="flex:0 0 80px;margin:0">⭐</button></div>
+  </div>
+
+  <div id="pLetter" class="card hide">
+    <p class="hint" style="font-size:14px;opacity:.85">24日の夜、子どもが寝たあとに作ってください。ためた ほしから、手紙に入れる がんばりを3つまで選べます。</p>
+    <div id="achList"></div>
+    <label>プレゼント（なくてもOK）</label>
+    <input id="gift" placeholder="例：レゴブロック" maxlength="20">
+    <div class="err" id="lErr"></div>
+    <button class="btn" id="makeL">手紙をつくる</button>
+    <canvas id="cvL" class="shadow hide"></canvas>
+    <div class="btns hide" id="btnsL"><button class="btn sub" id="againL">べつの文にする</button><button class="btn" id="saveL">保存する</button></div>
+    <p class="hint hide" id="lNote">25日の朝、「きょう」の画面にこの手紙が届きます。</p>
+  </div>
+
+  <div id="pPhoto" class="card hide">
+    <input type="file" id="file" accept="image/*" class="hide">
+    <button class="btn" id="pick" style="margin-top:0">部屋の写真をえらぶ・撮る</button>
+    <p class="hint" id="emptyP">子どもが寝たあと、ツリーの前や枕元を撮ってください。そこにサンタたちを置いていきます。</p>
+    <canvas id="cvP" class="shadow hide"></canvas>
+    <div id="editP" class="hide">
+      <div class="parts" id="parts"></div>
+      <div class="tools"><button id="flip" disabled>左右反転</button><button id="front" disabled>前に出す</button><button id="del" disabled>消す</button></div>
+      <p class="hint">パーツをタップして選び、1本指で移動、2本指で大きさと向きを変えられます。</p>
+      <button class="btn" id="saveP">保存する</button>
+    </div>
+  </div>
+
+  <div id="pSet" class="card hide">
+    <button class="btn sub" id="editSetup" style="margin-top:0">名前・寝る時間などを変える</button>
+    <label>テスト用：日付と時刻をずらす</label>
+    <div class="row">
+      <select id="tDate"><option value="">ずらさない（今日）</option></select>
+      <select id="tTime" style="flex:0 0 110px"></select>
+    </div>
+    <p class="hint">動作確認用です。本番では「ずらさない」にしてください。</p>
+    <button class="btn sub" id="reset">記録をすべて消す</button>
+  </div>
+</section>
+
+<footer>入力した内容と写真は、このスマホの中だけで処理されます。<br>© FlowShift</footer>
+</main>
+
+<nav id="nav" class="hide">
+  <button data-v="vToday" class="on"><b>🎄</b>きょう</button>
+  <button data-v="vMap"><b>🗺️</b>いまどこ？</button>
+  <button data-v="vWin"><b>🪟</b>まど</button>
+  <button data-v="vParent"><b>🔑</b>おうちの人</button>
+</nav>
+
+<div id="modal" class="modal hide"><div class="card">
+  <h2 style="margin-top:0">ほしを つけよう ⭐</h2>
+  <label>がんばったこと（手紙に入ります）</label>
+  <input id="mText" maxlength="24">
+  <div class="btns"><button class="btn sub" id="mCancel">やめる</button><button class="btn" id="mOk">ほしを つける</button></div>
+</div></div>
+
+<script src="days.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='santa_app_v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
+S.stars=S.stars||[];
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const FONT='"Klee One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif';
+const fontReady=(document.fonts?Promise.all([document.fonts.load('600 40px "Klee One"'),document.fonts.load('400 40px "Klee One"')]).catch(()=>{}):Promise.resolve());
+const IMG={};
+function load(src){return new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src})}
+const ready=Promise.all(['santa','santa_back','reindeer','footprints','sleigh','sparkles'].map(async p=>{IMG[p]=await load('parts/'+p+'.png')}));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* time */
+function now(){
+  if(S.test&&S.test.date){const [y,m,d]=S.test.date.split('-').map(Number);const [h,mi]=(S.test.time||'12:00').split(':').map(Number);return new Date(y,m-1,d,h,mi)}
+  return new Date();
+}
+function daysLeft(d){const y=d.getMonth()===0?d.getFullYear()-1:d.getFullYear();return Math.round((new Date(y,11,25)-new Date(d.getFullYear(),d.getMonth(),d.getDate()))/864e5)}
+function phase(dl){return dl>24?'before':dl>=1?'advent':'after'}
+const kid=()=>S.setup.name+S.setup.hon;
+const big=()=>S.setup.age>=6;
+const dayData=dl=>DAYS.find(x=>x[0]===dl);
+function ensureStart(dl){if(dl>=1&&dl<=24&&(!S.startDL||(S.test&&dl>S.startDL))){S.startDL=dl;save()}}
+const mins=t=>{const [h,m]=t.split(':').map(Number);return h*60+m};
+
+/* nav */
+const VIEWS=['vSetup','vToday','vMap','vWin','vParent'];
+function show(v){
+  VIEWS.forEach(x=>$(x).classList.toggle('hide',x!==v));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v!=='vWin')stopCam();
+  if(v==='vToday')renderToday();
+  if(v==='vMap')renderMap();
+  if(v==='vParent')renderParent();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
+function testBadge(){
+  const t=S.test&&S.test.date;$('testBadge').classList.toggle('hide',!t);
+  if(t)$('testBadge').textContent='テスト中：'+S.test.date.slice(5).replace('-','/')+' '+(S.test.time||'')+' として表示しています';
+}
+
+/* setup */
+function openSetup(){
+  const s=S.setup||{};$('sName').value=s.name||'';$('sHon').value=s.hon??'くん';$('sAge').value=s.age||5;$('sBed').value=s.bed||'20:30';$('sTown').value=s.town||'';
+  $('nav').classList.add('hide');show('vSetup');
+}
+$('sSave').onclick=()=>{
+  const name=$('sName').value.trim(),town=$('sTown').value.trim();
+  if(!name){$('sErr').textContent='子どもの名前を入れてください';return}
+  if(!town){$('sErr').textContent='まちの名前を入れてください';return}
+  S.setup={name,hon:$('sHon').value,age:+$('sAge').value,bed:$('sBed').value||'20:30',town};save();
+  $('nav').classList.remove('hide');show('vToday');
+};
+['sName','sTown'].forEach(i=>$(i).addEventListener('input',()=>$('sErr').textContent=''));
+
+/* road */
+function skyBg(c,W,H){
+  c.fillStyle='#22304a';c.fillRect(0,0,W,H);
+  let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<90;i++){c.fillStyle='rgba(255,250,230,'+(.25+r()*.6)+')';c.beginPath();c.arc(r()*W,r()*H,.8+r()*1.8,0,7);c.fill()}
+}
+function starShape(c,x,y,r,fill){c.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*.45:r;c.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}c.closePath();c.fillStyle=fill;c.fill()}
+async function drawRoad(){
+  await ready;await fontReady;const cv=$('road'),W=1000,H=300;cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  skyBg(c,W,H);
+  const n=24,pts=[];for(let i=0;i<n;i++){const t=i/(n-1);pts.push({x:50+t*(W-100),y:H*.6+Math.sin(t*Math.PI*3)*H*.18})}
+  const cnt=Math.min(S.stars.length,n-1);
+  c.setLineDash([10,10]);c.strokeStyle='rgba(255,240,210,.45)';c.lineWidth=4;c.beginPath();pts.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
+  pts.forEach((p,i)=>starShape(c,p.x,p.y,i<cnt?17:9,i<cnt?'#f2c94c':'rgba(255,240,210,.35)'));
+  const sl=IMG.sleigh;if(sl){const p=pts[cnt],w=180,h=w*sl.height/sl.width;c.save();c.translate(p.x,p.y-h*.55);c.scale(-1,1);c.drawImage(sl,-w/2,-h/2,w,h);c.restore()}
+  c.font='600 30px '+FONT;c.fillStyle='#fff6e6';c.textBaseline='top';c.fillText('ほし '+S.stars.length+' こ',24,18);
+}
+
+/* today */
+function renderToday(){
+  testBadge();drawRoad();
+  const d=now(),dl=daysLeft(d),ph=phase(dl);ensureStart(dl);
+  const head=$('tHead'),body=$('tBody');
+  if(ph==='advent'){
+    head.innerHTML=dl===1?'<h1>こんや サンタが くるよ！</h1>':'<p class="count">クリスマスまで あと<b>'+dl+'</b>にち</p>';
+    const x=dayData(dl),mis=big()?x[4]:x[3];
+    const done=S.stars.some(s=>s.dl===dl&&s.mission);
+    let h='<div class="card"><div class="msg"><img src="parts/santa.png" alt=""><p>'+esc(kid())+'へ<br>'+esc(x[1])+'</p></div>'+
+      '<div class="mission"><small>きょうの ミッション（'+esc(x[2])+'）</small><p>'+esc(mis)+'</p></div>'+
+      (done?'<p class="status">⭐ きょうの ほし、ゲット！</p>':'<button class="press" id="press"><i></i><span>できたら おうちの人が ながおし ⭐</span></button>')+'</div>';
+    if(dl===1)h+='<div class="btns"><button class="btn night" data-go="vMap">サンタ いまどこ？</button><button class="btn night" data-go="vWin">まどを のぞく</button></div>';
+    const start=S.startDL||dl,olds=DAYS.filter(o=>o[0]>dl&&o[0]<=start);
+    if(olds.length)h+='<div class="card"><details><summary>まえの おてがみ（'+olds.length+'）</summary>'+olds.map(o=>'<p class="old"><small>あと'+o[0]+'にち</small><br>'+esc(o[1])+'</p>').join('')+'</details></div>';
+    body.innerHTML=h;
+    if(!done)bindPress($('press'),()=>openStar(x[5],dl,true));
+  }else if(ph==='before'){
+    head.innerHTML='<h1>もうすぐ はじまるよ</h1>';
+    body.innerHTML='<div class="card"><div class="msg"><img src="parts/santa.png" alt=""><p>'+esc(kid())+'へ<br>12がつ1にちから、まいにち おてがみを とどけるね。たのしみに まっていてね。</p></div></div>';
+  }else{
+    head.innerHTML='<h1>メリークリスマス！</h1>';
+    let h='<div class="card"><div class="msg"><img src="parts/santa.png" alt=""><p>'+esc(kid())+'の いえに、サンタが きたよ！<br>ポポも さいごまで ソリを ひっぱったよ。'+esc(kid())+'の おうえんの おかげだね。</p></div></div>';
+    if(S.letter)h+='<div class="card"><p style="margin:0 0 4px">サンタから おてがみが とどいているよ</p><canvas id="cvL2" class="shadow"></canvas></div>';
+    body.innerHTML=h;
+    if(S.letter)drawLetter($('cvL2'),S.letter);
+  }
+  body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
+}
+function bindPress(el,fn){
+  let t=null,st=0;const bar=el.querySelector('i');
+  const end=()=>{cancelAnimationFrame(t);t=null;bar.style.width='0'};
+  const tick=()=>{const p=Math.min(1,(performance.now()-st)/900);bar.style.width=(p*100)+'%';if(p>=1){end();fn()}else t=requestAnimationFrame(tick)};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();st=performance.now();t=requestAnimationFrame(tick)});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>el.addEventListener(ev,end));
+  el.addEventListener('contextmenu',e=>e.preventDefault());
+}
+let pendingStar=null;
+function openStar(text,dl,mission){pendingStar={dl,mission};$('mText').value=text;$('modal').classList.remove('hide')}
+$('mCancel').onclick=()=>$('modal').classList.add('hide');
+$('mOk').onclick=()=>{
+  const t=$('mText').value.trim();if(!t){$('mText').focus();return}
+  S.stars.push({dl:pendingStar.dl,text:t,mission:pendingStar.mission});save();
+  $('modal').classList.add('hide');bells(1.6);renderToday();
+};
+
+/* map */
+let mapTimer=null;
+function mapProgress(){
+  const d=now(),dl=daysLeft(d),bed=mins(S.setup.bed),t=d.getHours()*60+d.getMinutes(),town=S.setup.town,k=kid();
+  if(dl>1)return{p:0,msg:'いまは ほっきょくで じゅんびちゅう。12がつ24にちの ゆうがた、ここから しゅっぱつするよ。'};
+  if(dl<=0)return{p:1,msg:'とうちゃく！ '+k+'の いえに プレゼントを とどけたよ。'};
+  const dep=17*60,near=Math.max(dep+30,bed-60);
+  if(t<dep)return{p:0,msg:'ゆうがた 5じに しゅっぱつするよ。トナカイたちは じゅんび ばっちり！'};
+  if(t<near)return{p:.55*(t-dep)/(near-dep),msg:'しゅっぱつ したよ！ いまは '+((t-dep)<(near-dep)/2?'うみの うえを':'にほんの そらを')+' とんでいるよ。'};
+  if(t<bed)return{p:.55+.25*(t-near)/(bed-near),msg:town+'の ちかくまで きたよ。'+k+'が ねたら いえに いくね。'};
+  if(t<bed+90)return{p:.8,msg:town+'の そらで まっているよ。'+k+'、もう ねたかな？ ねている こどもの いえから まわるからね。'};
+  return{p:.92,msg:town+'の そらに ついたよ。ぐっすり ねている こどもの いえを じゅんばんに まわっているよ。'};
+}
+async function renderMap(){
+  testBadge();await ready;await fontReady;
+  const cv=$('map'),W=1000,H=760;cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  skyBg(c,W,H);
+  c.fillStyle='#f4ecd8';c.beginPath();c.arc(870,100,50,0,7);c.fill();c.fillStyle='#22304a';c.beginPath();c.arc(893,86,46,0,7);c.fill();
+  const P=[{x:120,y:150},{x:320,y:330},{x:560,y:240},{x:720,y:470},{x:820,y:650}];
+  const at=t=>{const n=P.length-1,seg=Math.min(n-1,Math.floor(t*n)),u=t*n-seg,a=P[seg],b=P[seg+1];return{x:a.x+(b.x-a.x)*u,y:a.y+(b.y-a.y)*u}};
+  c.fillStyle='#f4efe6';c.beginPath();c.ellipse(P[0].x,P[0].y+34,90,22,0,0,7);c.fill();
+  c.setLineDash([12,12]);c.strokeStyle='rgba(255,240,210,.5)';c.lineWidth=5;c.beginPath();P.forEach((p,i)=>i?c.lineTo(p.x,p.y):c.moveTo(p.x,p.y));c.stroke();c.setLineDash([]);
+  const hx=P[4].x,hy=P[4].y;c.fillStyle='#e9dcc4';c.fillRect(hx-44,hy,88,64);c.fillStyle='#b8574d';c.beginPath();c.moveTo(hx-58,hy+4);c.lineTo(hx,hy-40);c.lineTo(hx+58,hy+4);c.fill();c.fillStyle='#f2c94c';c.fillRect(hx-13,hy+18,26,24);
+  const labels=['ほっきょく','うみの うえ','にほんの そら',S.setup.town,kid()+'の いえ'];
+  P.forEach((p,i)=>{if(i<4){c.fillStyle='#f2c94c';c.beginPath();c.arc(p.x,p.y,11,0,7);c.fill()}});
+  const pr=mapProgress(),pos=at(Math.min(pr.p,.999)),sl=IMG.sleigh;
+  if(sl){const w=240,h=w*sl.height/sl.width;c.save();c.translate(pos.x,pos.y-h*.5);c.scale(-1,1);c.drawImage(sl,-w/2,-h/2,w,h);c.restore()}
+  c.font='600 30px '+FONT;c.textBaseline='middle';c.lineJoin='round';c.lineWidth=8;c.strokeStyle='#22304a';
+  const LP=[[22,-32,'left'],[22,-32,'left'],[22,-32,'left'],[-30,64,'right'],[-70,30,'right']];
+  P.forEach((p,i)=>{const [dx,dy,al]=LP[i];c.textAlign=al;c.strokeText(labels[i],p.x+dx,p.y+dy);c.fillStyle='#fff6e6';c.fillText(labels[i],p.x+dx,p.y+dy)});
+  c.textAlign='left';
+  $('mapStatus').textContent=pr.msg;
+  clearTimeout(mapTimer);mapTimer=setTimeout(()=>{if(!$('vMap').classList.contains('hide'))renderMap()},30000);
+}
+
+/* bells */
+let AC=null;
+function bells(dur=4){
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.resume)AC.resume()}catch(e){return}
+  const t0=AC.currentTime+.05,master=AC.createGain();master.gain.value=.25;master.connect(AC.destination);
+  const F=[1318,1568,1760,2093,2349];
+  for(let t=0;t<dur;t+=.11+Math.random()*.12){
+    const f=F[Math.floor(Math.random()*F.length)],g=AC.createGain(),st=t0+t,env=Math.sin(Math.PI*Math.min(1,t/dur));
+    g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.5*env+.05,st+.005);g.gain.exponentialRampToValueAtTime(.001,st+.5);g.connect(master);
+    [1,2.76,5.4].forEach((m,i)=>{const o=AC.createOscillator();o.type='sine';o.frequency.value=f*m;const og=AC.createGain();og.gain.value=[1,.4,.15][i];o.connect(og);og.connect(g);o.start(st);o.stop(st+.55)});
+  }
+}
+
+/* window camera */
+let stream=null,anim=null,fxState=null;
+async function startCam(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    $('vid').srcObject=stream;await $('vid').play();
+    $('camStart').classList.add('hide');$('winBtns').classList.remove('hide');$('winStatus').textContent='まどの そとの そらを うつしてね';
+  }catch(e){$('winStatus').textContent='カメラが つかえませんでした。SafariやChromeで ひらき、カメラを「許可」してください。'}
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}cancelAnimationFrame(anim);fxState=null;$('camStart').classList.remove('hide');$('winBtns').classList.add('hide')}
+$('camStart').onclick=startCam;
+$('callSleigh').onclick=()=>{
+  const b=$('winBox'),cv=$('fx');cv.width=b.clientWidth*2;cv.height=b.clientHeight*2;const c=cv.getContext('2d');
+  bells(5);$('winStatus').textContent='あっ！ ソリだ！';
+  const st=performance.now();fxState={trail:[]};cancelAnimationFrame(anim);
+  const loop=()=>{
+    const t=(performance.now()-st)/5000,W=cv.width,H=cv.height;c.clearRect(0,0,W,H);
+    if(t>=1){fxState=null;$('winStatus').textContent=kid()+'、みえたかな？ はやく ねると サンタが くるよ';return}
+    const sl=IMG.sleigh,w=W*.55,h=sl?w*sl.height/sl.width:0,x=W+w/2-(W+w)*t,y=H*.28+Math.sin(t*Math.PI*2)*H*.04;
+    fxState.trail.push({x:x+w*.42,y:y+(Math.random()-.5)*h*.6,r:2+Math.random()*5,a:.9});
+    fxState.trail.forEach(p=>{p.a*=.97;c.fillStyle='rgba(255,240,200,'+p.a+')';c.beginPath();c.arc(p.x,p.y,p.r,0,7);c.fill()});
+    fxState.trail=fxState.trail.filter(p=>p.a>.05);
+    if(sl)c.drawImage(sl,x-w/2,y-h/2,w,h);
+    anim=requestAnimationFrame(loop);
+  };loop();
+};
+$('snap').onclick=async()=>{
+  const v=$('vid');if(!v.videoWidth)return;const W=v.videoWidth,H=v.videoHeight,cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  c.drawImage(v,0,0,W,H);
+  const fx=$('fx');if(fxState&&fx.width){const k=Math.max(fx.width/W,fx.height/H),sw=fx.width/k,sh=fx.height/k;c.drawImage(fx,0,0,fx.width,fx.height,(W-sw)/2,(H-sh)/2,sw,sh)}
+  await saveCanvas(cv,'santa_window.jpg','image/jpeg');
+};
+
+/* parent */
+document.querySelectorAll('.sub-tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.sub-tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  ['pStars','pLetter','pPhoto','pSet'].forEach(id=>$(id).classList.toggle('hide',id!==b.dataset.p));
+  if(b.dataset.p==='pLetter')renderAch();
+});
+function renderParent(){testBadge();renderStars();renderAch();renderTest()}
+function renderStars(){
+  $('starCount').textContent=S.stars.length;
+  $('starList').innerHTML=S.stars.map((s,i)=>'<li><span>⭐ '+esc(s.text)+' <small style="opacity:.6">（あと'+s.dl+'にち）</small></span><button data-i="'+i+'">けす</button></li>').reverse().join('')||'<li>まだ ありません</li>';
+  $('starList').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.stars.splice(+b.dataset.i,1);save();renderStars()});
+}
+$('addFree').onclick=()=>{const t=$('freeStar').value.trim();if(!t)return;S.stars.push({dl:Math.max(daysLeft(now()),0),text:t,mission:false});save();$('freeStar').value='';renderStars()};
+function renderAch(){
+  const cnt={};S.stars.forEach(s=>cnt[s.text]=(cnt[s.text]||0)+1);
+  const items=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+  const pre=new Set(S.letterPick&&S.letterPick.length?S.letterPick:items.slice(0,3).map(x=>x[0]));
+  $('achList').innerHTML=items.length?items.map(([t,n])=>'<label class="chk"><input type="checkbox" value="'+esc(t)+'"'+(pre.has(t)?' checked':'')+'>'+esc(t)+(n>1?' <small style="opacity:.6">×'+n+'</small>':'')+'</label>').join(''):'<p class="hint">まだ ほしが ありません。「ほしの記録」から がんばりを追加できます。</p>';
+  $('achList').querySelectorAll('input').forEach(i=>i.onchange=()=>{if($('achList').querySelectorAll('input:checked').length>3)i.checked=false;$('lErr').textContent=''});
+  $('gift').value=S.gift||'';
+}
+
+/* letter */
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const T={
+ kana:{open:['メリークリスマス！','メリークリスマス！ よるの そらから こんにちは。','メリークリスマス！ ゆきの くにから やってきたよ。'],
+  watch:['ことしも {n}の ことを、そらの うえから ずっと みていたよ。','サンタの おうちの まどから、{n}の いちねんを みまもっていたよ。'],
+  a:['{a}を がんばっていたね。サンタは ちゃんと しっているよ。','{a}も、とても すてきだったよ。','それから {a}。トナカイたちも びっくりしていたよ。'],
+  popo:'ちいさな トナカイの ポポも、{n}の おうえんで さいごまで とべたよ。',
+  gift:['{g}は、トナカイたちと いっしょに たいせつに はこんできたよ。','{g}を ソリに のせて、そらを とんできたよ。'],
+  nogift:['こんやは、{n}の いえに こっそり よらせてもらったよ。'],
+  close:['らいねんの クリスマスも、また あいにくるね。','これからも {n}らしく、たのしい まいにちを すごしてね。'],
+  date:'12がつ25にち'},
+ kanji:{open:['メリークリスマス！','メリークリスマス！ 夜の空から こんにちは。','メリークリスマス！ 雪の国から やってきたよ。'],
+  watch:['今年も {n}のことを、空の上から ずっと見ていたよ。','サンタの家の窓から、{n}の一年を 見守っていたよ。'],
+  a:['{a}を がんばっていたね。サンタは ちゃんと知っているよ。','{a}も、とてもすてきだったよ。','それから {a}。トナカイたちも おどろいていたよ。'],
+  popo:'小さなトナカイのポポも、{n}のおうえんで 最後まで飛べたよ。',
+  gift:['{g}は、トナカイたちと いっしょに 大切に運んできたよ。','{g}をソリにのせて、空をとんできたよ。'],
+  nogift:['今夜は、{n}の家に こっそり寄らせてもらったよ。'],
+  close:['来年のクリスマスも、また会いにくるね。','これからも {n}らしく、楽しい毎日を過ごしてね。'],
+  date:'12月25日'}
+};
+function buildLetter(ach,gift){
+  const t=S.setup.age<=6?T.kana:T.kanji,n=kid(),f=s=>s.replace(/\{n\}/g,n);
+  const L=[pick(t.open),f(pick(t.watch))];
+  ach.forEach((a,i)=>L.push(t.a[i].replace('{a}',a)));
+  if(S.stars.length>=3)L.push(f(t.popo));
+  L.push(gift?pick(t.gift).replace('{g}',gift):f(pick(t.nogift)));
+  L.push(f(pick(t.close)));
+  return{to:n+'へ',body:L,sign:'サンタクロースより',date:t.date};
+}
+function wrap(ctx,text,maxW){
+  const out=[];let line='';
+  for(const ch of text){const tryL=line+ch;
+    if(ctx.measureText(tryL).width>maxW&&line){if('、。！？」）ーっゃゅょぁぃぅぇぉッャュョ'.includes(ch)){out.push(tryL);line='';continue}out.push(line);line=ch.trim()?ch:''}
+    else line=tryL}
+  if(line)out.push(line);return out;
+}
+function paper(ctx,W,H){
+  ctx.fillStyle='#f8f2e7';ctx.fillRect(0,0,W,H);
+  let s=7;const r=()=>(s=(s*16807)%2147483647)/2147483647;
+  for(let i=0;i<5000;i++){ctx.fillStyle=r()<.5?'rgba(120,90,60,.05)':'rgba(255,255,255,.35)';ctx.fillRect(r()*W,r()*H,2+r()*3,2+r()*3)}
+  ctx.strokeStyle='#d8c6aa';ctx.lineWidth=4;ctx.setLineDash([18,12]);ctx.strokeRect(50,50,W-100,H-100);ctx.setLineDash([]);
+}
+async function drawLetter(cv,L){
+  await ready;await fontReady;const W=1240,H=1754;cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
+  paper(ctx,W,H);
+  const sp=IMG.sparkles;if(sp){const w=560,h=w*sp.height/sp.width;ctx.drawImage(sp,W-w-70,70,w,h)}
+  ctx.fillStyle='#4a3328';ctx.textBaseline='top';ctx.font='600 64px '+FONT;ctx.fillText(L.to,120,220);
+  let fs=46,lines,lh;
+  for(;fs>=34;fs-=2){ctx.font='400 '+fs+'px '+FONT;lh=fs*1.72;lines=[];L.body.forEach((p,i)=>{lines.push(...wrap(ctx,p,W-240));if(i<L.body.length-1)lines.push('')});
+    let hgt=0;lines.forEach(l=>hgt+=l?lh:lh*.32);if(350+hgt<1330)break}
+  let y=350;lines.forEach(l=>{if(l)ctx.fillText(l,120,y);y+=l?lh:lh*.32});
+  const st=IMG.santa;if(st){const w=340,h=w*st.height/st.width;ctx.drawImage(st,W-w-90,H-h-90,w,h)}
+  ctx.font='600 52px '+FONT;ctx.fillText(L.sign,130,H-260);
+  ctx.font='400 34px '+FONT;ctx.fillStyle='#8a6f5c';ctx.fillText(L.date,130,H-180);
+}
+function makeLetter(){
+  const ach=[...$('achList').querySelectorAll('input:checked')].map(i=>i.value);
+  if(!ach.length){$('lErr').textContent='がんばったことを1つ以上えらんでください';return}
+  $('lErr').textContent='';const gift=$('gift').value.trim();
+  S.letterPick=ach;S.gift=gift;S.letter=buildLetter(ach,gift);save();
+  drawLetter($('cvL'),S.letter).then(()=>{$('cvL').classList.remove('hide');$('btnsL').classList.remove('hide');$('lNote').classList.remove('hide')});
+}
+$('makeL').onclick=makeLetter;$('againL').onclick=makeLetter;
+$('saveL').onclick=()=>saveCanvas($('cvL'),'santa_letter.png','image/png');
+
+/* save */
+let DL=null;if(window.claude&&window.claude.use){window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}
+async function saveCanvas(cv,name,type){
+  const blob=await new Promise(r=>cv.toBlob(r,type,.92));
+  if(DL){try{await DL.save({filename:name,data:blob})}catch(e){if(e&&e.code==='host_unavailable')alert('このアプリでは保存できません。ブラウザで開いてください。')}return}
+  const file=new File([blob],name,{type});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});return}catch(e){if(e.name==='AbortError')return}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+
+/* photo editor */
+const PARTS=[{id:'santa',label:'サンタ',w:.42},{id:'santa_back',label:'うしろ姿',w:.3},{id:'reindeer',label:'トナカイ',w:.35},{id:'footprints',label:'足あと',w:.6},{id:'sleigh',label:'ソリ',w:.35},{id:'sparkles',label:'キラキラ',w:.7},{id:'stamp',label:'日付',w:.55}];
+const cvP=$('cvP'),cx=cvP.getContext('2d');let bg=null,objs=[],sel=null;
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const f=e.target.files[0];if(!f)return;const img=await load(URL.createObjectURL(f));if(!img)return;
+  const M=2048,k=Math.min(1,M/Math.max(img.width,img.height));cvP.width=Math.round(img.width*k);cvP.height=Math.round(img.height*k);bg=img;objs=[];sel=null;
+  $('emptyP').classList.add('hide');cvP.classList.remove('hide');$('editP').classList.remove('hide');$('pick').textContent='写真をえらびなおす';draw();
+};
+function makeStamp(){
+  const c=document.createElement('canvas'),t='12がつ25にち サンタがきたよ';let g=c.getContext('2d');g.font='600 76px '+FONT;
+  c.width=Math.ceil(g.measureText(t).width)+60;c.height=200;g=c.getContext('2d');g.font='600 76px '+FONT;g.textAlign='center';g.textBaseline='middle';
+  g.lineWidth=14;g.strokeStyle='rgba(255,250,240,.95)';g.lineJoin='round';g.strokeText(t,c.width/2,100);g.fillStyle='#b8574d';g.fillText(t,c.width/2,100);return c;
+}
+(async()=>{await ready;await fontReady;IMG.stamp=makeStamp();
+  PARTS.forEach(p=>{const b=document.createElement('button');
+    b.innerHTML=p.id==='stamp'?'日付<br>スタンプ':'<img src="parts/'+p.id+'.png" alt="'+p.label+'">';
+    b.onclick=()=>{if(!bg)return;const im=IMG[p.id];if(!im)return;const w=cvP.width*p.w,off=(objs.length%5-2)*cvP.width*.06;
+      objs.push({im,x:cvP.width/2+(p.id==='stamp'?0:off),y:p.id==='stamp'?cvP.height*.9:cvP.height/2+off,w,h:w*im.height/im.width,s:1,r:0,fl:1});sel=objs[objs.length-1];draw()};
+    $('parts').appendChild(b)});
+})();
+function draw(showSel=true){
+  if(!bg)return;cx.clearRect(0,0,cvP.width,cvP.height);cx.drawImage(bg,0,0,cvP.width,cvP.height);
+  for(const o of objs){cx.save();cx.translate(o.x,o.y);cx.rotate(o.r);cx.scale(o.s*o.fl,o.s);cx.drawImage(o.im,-o.w/2,-o.h/2,o.w,o.h);
+    if(showSel&&o===sel){cx.setLineDash([12/o.s,8/o.s]);cx.lineWidth=3/o.s;cx.strokeStyle='rgba(255,255,255,.95)';cx.strokeRect(-o.w/2,-o.h/2,o.w,o.h)}cx.restore()}
+  ['flip','front','del'].forEach(i=>$(i).disabled=!sel);
+}
+function pt(e){const r=cvP.getBoundingClientRect(),k=cvP.width/r.width;return{x:(e.clientX-r.left)*k,y:(e.clientY-r.top)*k}}
+function hit(p){for(let i=objs.length-1;i>=0;i--){const o=objs[i],dx=p.x-o.x,dy=p.y-o.y,c=Math.cos(-o.r),s=Math.sin(-o.r),lx=(dx*c-dy*s)/o.s,ly=(dx*s+dy*c)/o.s;if(Math.abs(lx)<=o.w/2&&Math.abs(ly)<=o.h/2)return o}return null}
+const PT=new Map();let g0=null;
+function gest(){const [a,b]=[...PT.values()];return{d:Math.hypot(b.x-a.x,b.y-a.y),a:Math.atan2(b.y-a.y,b.x-a.x),cx:(a.x+b.x)/2,cy:(a.y+b.y)/2}}
+cvP.addEventListener('pointerdown',e=>{if(!bg)return;cvP.setPointerCapture(e.pointerId);const p=pt(e);PT.set(e.pointerId,p);
+  if(PT.size===1){const h=hit(p);sel=h;if(h)g0={p,x:h.x,y:h.y};draw()}else if(PT.size===2&&sel){g0={g:gest(),s:sel.s,r:sel.r,x:sel.x,y:sel.y}}});
+cvP.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId)||!sel||!g0)return;PT.set(e.pointerId,pt(e));
+  if(PT.size===1&&g0.p){const p=[...PT.values()][0];sel.x=g0.x+p.x-g0.p.x;sel.y=g0.y+p.y-g0.p.y}
+  else if(PT.size===2&&g0.g){const g=gest();sel.s=Math.max(.1,Math.min(8,g0.s*g.d/g0.g.d));sel.r=g0.r+g.a-g0.g.a;sel.x=g0.x+g.cx-g0.g.cx;sel.y=g0.y+g.cy-g0.g.cy}draw()});
+const up=e=>{PT.delete(e.pointerId);if(PT.size===1&&sel){const p=[...PT.values()][0];g0={p,x:sel.x,y:sel.y}}else if(!PT.size)g0=null};
+cvP.addEventListener('pointerup',up);cvP.addEventListener('pointercancel',up);
+cvP.addEventListener('wheel',e=>{if(!sel)return;e.preventDefault();sel.s=Math.max(.1,Math.min(8,sel.s*(e.deltaY<0?1.08:.93)));draw()},{passive:false});
+$('flip').onclick=()=>{if(sel){sel.fl*=-1;draw()}};
+$('front').onclick=()=>{if(sel){objs=objs.filter(o=>o!==sel);objs.push(sel);draw()}};
+$('del').onclick=()=>{if(sel){objs=objs.filter(o=>o!==sel);sel=null;draw()}};
+$('saveP').onclick=async()=>{draw(false);await saveCanvas(cvP,'santa_photo.jpg','image/jpeg');draw()};
+
+/* settings / test */
+function renderTest(){
+  const n=new Date(),y=n.getMonth()===0?n.getFullYear()-1:n.getFullYear(),ds=$('tDate');
+  if(ds.options.length<3){for(let d=1;d<=25;d++){const o=document.createElement('option');o.value=y+'-12-'+String(d).padStart(2,'0');o.textContent='12/'+d+(d===24?'（イブ）':d===25?'（当日）':'');ds.appendChild(o)}
+    ['08:00','12:00','16:30','17:30','19:00','20:00','20:45','21:30','23:00'].forEach(t=>{const o=document.createElement('option');o.value=o.textContent=t;$('tTime').appendChild(o)})}
+  ds.value=(S.test&&S.test.date)||'';$('tTime').value=(S.test&&S.test.time)||'12:00';
+}
+const setTest=()=>{const d=$('tDate').value;S.test=d?{date:d,time:$('tTime').value}:null;save();testBadge()};
+$('tDate').onchange=setTest;$('tTime').onchange=setTest;
+$('editSetup').onclick=openSetup;
+$('reset').onclick=()=>{if(confirm('ほしや手紙の記録をすべて消します。よろしいですか？')){localStorage.removeItem(KEY);location.reload()}};
+
+/* start */
+if(!S.setup)openSetup();else{$('nav').classList.remove('hide');show('vToday')}
+</script>
+</body>
+</html>
