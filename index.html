@@ -72,6 +72,37 @@ summary{font-size:15px;cursor:pointer}
 .modal .card{width:100%;max-width:420px}
 .test{background:#fff3cd;border:1.5px dashed #d9b44a;border-radius:10px;padding:6px 10px;font-size:12px;text-align:center;margin-bottom:6px}
 .bgm{position:fixed;top:10px;right:10px;z-index:5;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:#fffaf2;font-size:20px;padding:0}
+.envbox{position:relative;margin:16px auto 6px;width:100%;max-width:360px;aspect-ratio:3/2;perspective:1200px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.envbox .eb{position:absolute;inset:0;border-radius:6px;background:#e9dcc3;box-shadow:0 6px 18px rgba(74,51,40,.22)}
+.envbox .paper{position:absolute;left:7%;right:7%;top:8%;height:84%;background:#fbf6ec;border-radius:4px;padding:10% 9%;transition:transform .8s cubic-bezier(.2,.8,.2,1);z-index:2;box-shadow:0 1px 4px rgba(74,51,40,.15)}
+.envbox .paper i{display:block;height:3px;border-radius:2px;background:#e3d6c2;margin:0 0 9%}
+.envbox .paper i:nth-child(2){width:80%}.envbox .paper i:nth-child(3){width:90%}.envbox .paper i:nth-child(4){width:60%}
+.envbox .paper img{position:absolute;right:8%;bottom:8%;width:22%}
+.envbox .ef{position:absolute;inset:0;z-index:3;border-radius:6px;background:#efe3cc;clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.envbox .ef::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.25),rgba(0,0,0,.04))}
+.envbox .to{position:absolute;left:4%;right:30%;bottom:15%;text-align:center;font-size:22px;font-weight:600;color:#4a3328;z-index:4}
+.envbox .pm{position:absolute;right:6%;bottom:8%;width:74px;height:74px;border:2px dashed rgba(184,87,77,.55);border-radius:50%;color:rgba(184,87,77,.75);font-size:10px;line-height:1.35;display:flex;align-items:center;justify-content:center;text-align:center;transform:rotate(-12deg);z-index:4}
+.envbox .fl{position:absolute;left:0;right:0;top:0;height:60%;z-index:5;transform-origin:50% 0;transition:transform .7s cubic-bezier(.4,.1,.3,1)}
+.envbox .fl b{position:absolute;inset:0;background:#e6d5b6;clip-path:polygon(0 0,100% 0,50% 100%);transition:background .3s .3s}
+.envbox.open .fl b{background:#d9c39f}
+.envbox .seal{position:absolute;left:50%;top:60%;width:58px;height:58px;margin:-29px 0 0 -29px;z-index:6;animation:pulse 1.8s ease-in-out infinite}
+.envbox .seal span{position:absolute;inset:0;border-radius:50%;background:radial-gradient(circle at 38% 35%,#d4685e,#a33b33 60%,#8a2f29);box-shadow:0 2px 5px rgba(0,0,0,.25),inset 0 0 0 5px rgba(255,255,255,.08);color:#f6d7cf;font-size:24px;display:flex;align-items:center;justify-content:center;transition:transform .45s ease,opacity .45s ease}
+.envbox .seal span:first-child{clip-path:polygon(0 0,52% 0,44% 40%,56% 62%,46% 100%,0 100%)}
+.envbox .seal span:last-child{clip-path:polygon(52% 0,100% 0,100% 100%,46% 100%,56% 62%,44% 40%)}
+@keyframes pulse{0%,100%{filter:drop-shadow(0 0 0 rgba(242,201,76,0))}50%{filter:drop-shadow(0 0 10px rgba(242,201,76,.9))}}
+.envbox.crack .seal{animation:none}
+.envbox.crack .seal span:first-child{transform:translate(-26px,14px) rotate(-28deg);opacity:0}
+.envbox.crack .seal span:last-child{transform:translate(26px,16px) rotate(24deg);opacity:0}
+.envbox.open .fl{transform:rotateX(180deg)}
+.envbox.under .fl{z-index:1}
+.envbox.pull .paper{transform:translateY(-62%)}
+.envbox.away{transition:opacity .45s ease,transform .45s ease;opacity:0;transform:scale(.9)}
+.envhint{text-align:center;font-size:15px;opacity:.75;margin:6px 0 0}
+.letterIn{animation:letterIn .7s cubic-bezier(.2,.9,.25,1.15) both}
+@keyframes letterIn{from{opacity:0;transform:translateY(-40px) scale(.55)}to{opacity:1;transform:none}}
+.snowfx{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.snowfx i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px rgba(200,210,230,.9);animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),105vh);opacity:.2}}
 footer{font-size:12px;opacity:.65;line-height:1.7;margin-top:24px;text-align:center}
 </style>
 </head>
@@ -193,7 +224,7 @@ const $=id=>document.getElementById(id);
 const KEY='santa_app_v1';
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){S={}}
 S.stars=S.stars||[];
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const FONT='"Klee One","Hiragino Maru Gothic ProN","Yu Gothic",sans-serif';
 const fontReady=(document.fonts?Promise.all([document.fonts.load('600 40px "Klee One"'),document.fonts.load('400 40px "Klee One"')]).catch(()=>{}):Promise.resolve());
 const IMG={};
@@ -286,9 +317,10 @@ function renderToday(){
   }else{
     head.innerHTML='<h1>メリークリスマス！</h1>';
     let h='<div class="card"><div class="msg"><img src="parts/santa.png" alt=""><p>'+esc(kid())+'の いえに、サンタが きたよ！<br>ポポも さいごまで ソリを ひっぱったよ。'+esc(kid())+'の おうえんの おかげだね。</p></div></div>';
-    if(S.letter)h+='<div class="card"><p style="margin:0 0 4px">サンタから おてがみが とどいているよ</p><canvas id="cvL2" class="shadow"></canvas></div>';
+    if(S.letter)h+='<div class="card" id="envArea"><p id="envTitle" style="margin:0;text-align:center;transition:opacity .3s">サンタから おてがみが とどいているよ</p>'+envelopeHTML()+'</div>'+
+      '<div class="card hide" id="letterCard"><canvas id="cvL2" class="shadow" style="margin-top:0"></canvas><button class="btn sub" id="reEnv">もういちど ふうとうに いれる</button></div>';
     body.innerHTML=h;
-    if(S.letter)drawLetter($('cvL2'),S.letter);
+    if(S.letter){drawLetter($('cvL2'),S.letter);bindEnvelope();$('reEnv').onclick=()=>renderToday()}
   }
   body.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>show(b.dataset.go));
 }
@@ -403,6 +435,30 @@ function bgmButton(){$('bgmBtn').textContent=(S.bgm!==false)?'🎵':'🔇';$('bg
 document.addEventListener('pointerdown',function first(e){if(e.target.id==='bgmBtn')return;document.removeEventListener('pointerdown',first,true);if(S.bgm!==false)bgmStart()},true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)bgmStop();});
 
+/* envelope */
+function crackSound(){if(!ac())return;const t=AC.currentTime+.01;[0,.06].forEach((d,k)=>{const s=AC.createBufferSource();s.buffer=NOISE;const f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=k?1800:2600;f.Q.value=1.2;const g=AC.createGain();g.gain.setValueAtTime(.7,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.07);s.connect(f);f.connect(g);g.connect(AC.destination);s.start(t+d,Math.random()*.5);s.stop(t+d+.1)})}
+function chime(){if(!ac())return;const t=AC.currentTime+.02;[1046.5,1318.5,1568,2093].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=f;const st=t+i*.11;g.gain.setValueAtTime(0,st);g.gain.linearRampToValueAtTime(.18,st+.005);g.gain.exponentialRampToValueAtTime(.001,st+1.2);o.connect(g);g.connect(AC.destination);o.start(st);o.stop(st+1.3)})}
+function snowBurst(){const box=document.createElement('div');box.className='snowfx';for(let i=0;i<40;i++){const s=document.createElement('i'),r=3+Math.random()*6;s.style.cssText='left:'+(Math.random()*100)+'vw;width:'+r+'px;height:'+r+'px;animation-duration:'+(2.2+Math.random()*2.2)+'s;animation-delay:'+(Math.random()*.8)+'s;--dx:'+((Math.random()-.5)*80)+'px';box.appendChild(s)}document.body.appendChild(box);setTimeout(()=>box.remove(),5500)}
+function envelopeHTML(){
+  const pm=S.setup.age<=6?'ほっきょく<br>ゆうびんきょく<br>12.25':'北極<br>郵便局<br>12.25';
+  return '<div class="envbox" id="env" role="button" aria-label="ふうとうを ひらく"><div class="eb"></div>'+
+   '<div class="paper"><i></i><i></i><i></i><i></i><img src="parts/santa.png" alt=""></div>'+
+   '<div class="ef"></div><div class="to">'+esc(kid())+'へ</div><div class="pm">'+pm+'</div>'+
+   '<div class="fl"><b></b></div><div class="seal"><span>★</span><span>★</span></div></div>'+
+   '<p class="envhint" id="envHint">ふうとうを タップしてね</p>';
+}
+function bindEnvelope(){
+  const env=$('env');if(!env)return;let busy=false;
+  env.onclick=()=>{
+    if(busy)return;busy=true;$('envHint').textContent='';
+    crackSound();if(navigator.vibrate)navigator.vibrate(35);env.classList.add('crack');
+    setTimeout(()=>{env.classList.add('open');$('envTitle').style.opacity=0},380);
+    setTimeout(()=>env.classList.add('under'),720);
+    setTimeout(()=>env.classList.add('pull'),1100);
+    setTimeout(()=>{env.classList.add('away');chime();snowBurst()},1950);
+    setTimeout(()=>{$('envArea').classList.add('hide');const c=$('letterCard');c.classList.remove('hide');c.classList.add('letterIn');c.scrollIntoView({behavior:'smooth',block:'start'})},2350);
+  };
+}
 /* window camera */
 let stream=null,anim=null,fxState=null;
 async function startCam(){
@@ -590,6 +646,7 @@ $('editSetup').onclick=openSetup;
 $('reset').onclick=()=>{if(confirm('ほしや手紙の記録をすべて消します。よろしいですか？')){localStorage.removeItem(KEY);location.reload()}};
 
 $('bgmBtn').onclick=()=>{S.bgm=(S.bgm===false);save();bgmButton();if(S.bgm)bgmStart();else bgmStop()};bgmButton();
+if(/[?&]demo=envelope/.test(location.search)){S={setup:{name:'はると',hon:'くん',age:5,bed:'20:30',town:'さっぽろし'},stars:[{dl:20,text:'はみがき',mission:true},{dl:15,text:'くつを そろえること',mission:true},{dl:10,text:'おかたづけ',mission:true}],test:{date:new Date().getFullYear()+'-12-25',time:'08:00'},bgm:false};S.letter=buildLetter(['はみがき','くつを そろえること','おかたづけ'],'つみき');save=()=>{}}
 /* start */
 if(!S.setup)openSetup();else{$('nav').classList.remove('hide');show('vToday')}
 </script>
